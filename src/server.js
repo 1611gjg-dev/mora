@@ -85,22 +85,32 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: 'حدث خطأ داخلي في السيرفر' });
 });
 
-// تنظيف دوري للجلسات المنتهية كل ساعة
-setInterval(purgeExpiredSessions, 3600_000).unref?.();
+// تشغيل السيرفر محليًا / على Docker / Render (أما على Vercel فيتم تصدير app كـ Serverless Function)
+if (!config.isVercel) {
+  // تنظيف دوري للجلسات المنتهية كل ساعة
+  setInterval(purgeExpiredSessions, 3600_000).unref?.();
 
-app.listen(config.port, '0.0.0.0', () => {
-  console.log(`\n🚀 ${config.site.name} تعمل الآن على: http://localhost:${config.port}`);
-  console.log(`📦 قاعدة البيانات: ${config.dbPath}`);
-  if (createdAdmin) {
-    console.log('\n================================================');
-    console.log('👑 تم إنشاء حساب الأدمن لأول مرة:');
-    console.log(`   اسم المستخدم: ${createdAdmin.username}`);
-    if (createdAdmin.generated) {
-      console.log(`   كلمة السر (تم توليدها تلقائيًا): ${createdAdmin.password}`);
-      console.log('   ⚠️ احتفظ بها الآن أو اضبط ADMIN_PASSWORD في ملف .env');
-    } else {
-      console.log('   كلمة السر: من المتغير ADMIN_PASSWORD');
+  app.listen(config.port, '0.0.0.0', () => {
+    console.log(`\n🚀 ${config.site.name} تعمل الآن على: http://localhost:${config.port}`);
+    console.log(`📦 قاعدة البيانات: ${config.dbPath}`);
+    if (createdAdmin) {
+      console.log('\n================================================');
+      console.log('👑 تم إنشاء حساب الأدمن لأول مرة:');
+      console.log(`   اسم المستخدم: ${createdAdmin.username}`);
+      if (createdAdmin.generated) {
+        console.log(`   كلمة السر (تم توليدها تلقائيًا): ${createdAdmin.password}`);
+        console.log('   ⚠️ احتفظ بها الآن أو اضبط ADMIN_PASSWORD في ملف .env');
+      } else {
+        console.log('   كلمة السر: من المتغير ADMIN_PASSWORD');
+      }
+      console.log('================================================\n');
     }
-    console.log('================================================\n');
+  });
+} else if (createdAdmin) {
+  console.log(`[Vercel] تم إنشاء حساب الأدمن: ${createdAdmin.username}`);
+  if (createdAdmin.generated) {
+    console.log('⚠️ اضبط ADMIN_PASSWORD في Environment Variables على Vercel للدخول كأدمن.');
   }
-});
+}
+
+export default app;
