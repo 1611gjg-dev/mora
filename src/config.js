@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 // قراءة ملف .env تلقائيًا إن وجد (بدون مكتبات خارجية)
@@ -27,12 +28,19 @@ function loadDotEnv() {
 
 loadDotEnv();
 
+const isVercel = Boolean(process.env.VERCEL);
+
 export const config = {
   port: Number(process.env.PORT) || 3000,
   nodeEnv: process.env.NODE_ENV || 'development',
   isProd: process.env.NODE_ENV === 'production',
-  trustProxy: process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true',
-  dbPath: path.resolve(process.cwd(), process.env.DB_PATH || './data/platform.db'),
+  isVercel,
+  trustProxy: isVercel || process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true',
+  dbPath: process.env.DB_PATH
+    ? path.resolve(process.cwd(), process.env.DB_PATH)
+    : isVercel
+      ? path.join(os.tmpdir(), 'platform.db')
+      : path.resolve(process.cwd(), './data/platform.db'),
   sessionDays: Math.max(1, Number(process.env.SESSION_DAYS) || 7),
   corsOrigin: (process.env.CORS_ORIGIN || '').trim(),
   admin: {
