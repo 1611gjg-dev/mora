@@ -10,7 +10,7 @@ fs.mkdirSync(dbDir, { recursive: true });
 export const db = new DatabaseSync(config.dbPath);
 
 db.exec(`
-  PRAGMA journal_mode = WAL;
+  PRAGMA journal_mode = ${config.isVercel ? 'DELETE' : 'WAL'};
   PRAGMA foreign_keys = ON;
   PRAGMA busy_timeout = 5000;
 
